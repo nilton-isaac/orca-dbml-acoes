@@ -1,4 +1,4 @@
-import { compileDbml } from './compile'
+import { compileSource } from './compile'
 import type { CompileRequest, CompileResponse } from './compiler'
 
 /** The worker global this file runs in; the project's DOM typings describe a window instead. */
@@ -10,5 +10,5 @@ type CompileWorkerScope = {
 const scope = globalThis as unknown as CompileWorkerScope
 
 scope.addEventListener('message', ({ data }) => {
-  scope.postMessage({ id: data.id, result: compileDbml(data.text) })
+  scope.postMessage({ id: data.id, result: compileSource(data.text) })
 })

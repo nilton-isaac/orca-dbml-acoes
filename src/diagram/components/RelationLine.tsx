@@ -41,7 +41,13 @@ function RelationLineView({ view, theme, state, interactive }: RelationLineProps
   const strokeWidth = STROKE_WIDTH[state]
   return (
     <g class="dbml-relation" {...relationIdProps(relation.id)} opacity={OPACITY[state]}>
-      <path d={route.path} fill="none" stroke={color} stroke-width={strokeWidth} />
+      <path
+        d={route.path}
+        fill="none"
+        stroke={color}
+        stroke-width={strokeWidth}
+        stroke-dasharray={relation.uml?.dashed ? '6 4' : undefined}
+      />
       <Marker shape={view.fromMarker} color={color} strokeWidth={strokeWidth} theme={theme} />
       <Marker shape={view.toMarker} color={color} strokeWidth={strokeWidth} theme={theme} />
       {relation.name ? (
@@ -87,15 +93,34 @@ type MarkerProps = {
 }
 
 function Marker({ shape, color, strokeWidth, theme }: MarkerProps) {
+  const fill = shape.fill === 'canvas' ? theme.canvas : shape.fill === 'stroke' ? color : 'none'
   return (
     <g class="dbml-relation-marker">
-      <path
-        d={shape.lines}
-        fill="none"
-        stroke={color}
-        stroke-width={strokeWidth}
-        stroke-linecap="round"
-      />
+      {shape.lines ? (
+        <path
+          d={shape.lines}
+          fill={fill}
+          stroke={color}
+          stroke-width={strokeWidth}
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      ) : null}
+      {shape.label ? (
+        <text
+          x={shape.label.x}
+          y={shape.label.y}
+          fill={theme.text}
+          stroke={theme.canvas}
+          stroke-width={4}
+          paint-order="stroke"
+          font-size={11}
+          text-anchor="middle"
+          pointer-events="none"
+        >
+          {shape.label.text}
+        </text>
+      ) : null}
       {shape.circle ? (
         <MarkerCircle circle={shape.circle} color={color} strokeWidth={strokeWidth} theme={theme} />
       ) : null}

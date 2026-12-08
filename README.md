@@ -32,6 +32,28 @@ Essas ações são marcadores de documentação, não métodos executáveis nem 
 
 O exemplo é fictício. Não inclua diagramas, segredos ou dados reais sem revisar antes. Esta adaptação não inclui o diagrama privado da SmartCentral nem se conecta a bancos de dados.
 
+## Diagramas de classe Mermaid (`.mmd`)
+
+Arquivos `.mmd` e `.mermaid` abrem no editor **Class Diagram**, com o mesmo painel de código e diagrama. Como o Orca não informa o caminho do arquivo ao editor, o formato é detectado pelo texto: se a primeira linha útil (depois do front matter e de comentários `%%`) for `classDiagram`, o texto é lido como Mermaid; caso contrário, como DBML. Use **New Mermaid class diagram** no menu + para começar de um exemplo.
+
+```mermaid
+classDiagram
+  class Pedido {
+    <<entity>>
+    +UUID id
+    -total: Decimal
+    +pagar(metodo) bool
+  }
+  Cliente "1" --> "*" Pedido : faz
+  Pedido *-- ItemPedido
+  Pagavel <|.. Pedido
+```
+
+- Atributos viram linhas do cartão; métodos (com parênteses) vão para a seção **MÉTODOS / AÇÕES**. Visibilidade (`+ - # ~`) e classificadores (`$` estático, `*` abstrato) aparecem no nome e na dica.
+- Relações mantêm as pontas UML: herança/realização (triângulo), composição (losango cheio), agregação (losango vazio), associação/dependência (seta) e `()` (interface). `..` desenha a linha tracejada, multiplicidades (`"1"`, `"0..*"`) ficam junto às pontas e o rótulo `: texto` fica sobre a linha.
+- Também são lidos: `<<anotação>>`, genéricos `~T~`, rótulos `class A["Nome"]`, `note for Classe "..."`, `note "..."`, `namespace` (vira grupo), `style X fill:#hex`, `classDef`/`:::` (cor do cabeçalho) e `title` no front matter. `direction`, `click`, `link` e `callback` são ignorados.
+- Outros tipos de diagrama Mermaid (flowchart, sequence etc.) mostram um aviso; use a visão **Source** para eles.
+
 ## Desenvolvimento e licença
 
 Requer Node.js 22+ e pnpm. Execute `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm test` e `pnpm build`. O arquivo `editor/index.html` é gerado e deve acompanhar mudanças de código para que o Orca possa instalar sem compilação. Consulte o [LICENSE](LICENSE) e os [avisos de terceiros](THIRD_PARTY_NOTICES.md).

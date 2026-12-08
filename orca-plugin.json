@@ -4,8 +4,8 @@
   "execution": "sandboxed-ui",
   "id": "dbml-acoes",
   "name": "DBML com Ações",
-  "version": "1.1.1",
-  "description": "Editor DBML com seção visual de ações e nomes das relações nas linhas.",
+  "version": "1.2.0",
+  "description": "Editor DBML e diagramas de classe Mermaid (.mmd) com seção visual de ações e nomes das relações nas linhas.",
   "author": {
     "name": "brian-rey-development",
     "url": "https://github.com/brian-rey-development"
@@ -24,9 +24,7 @@
         "scopeName": "source.dbml",
         "path": "syntaxes/dbml.tmLanguage.json",
         "configuration": "syntaxes/language-configuration.json",
-        "extensions": [
-          ".dbml"
-        ]
+        "extensions": [".dbml"]
       }
     ],
     "customEditors": [
@@ -34,9 +32,15 @@
         "id": "diagram",
         "title": "Diagram",
         "icon": "images/icon.png",
-        "extensions": [
-          ".dbml"
-        ],
+        "extensions": [".dbml"],
+        "entry": "editor/index.html",
+        "priority": "default"
+      },
+      {
+        "id": "class-diagram",
+        "title": "Class Diagram",
+        "icon": "images/icon.png",
+        "extensions": [".mmd", ".mermaid"],
         "entry": "editor/index.html",
         "priority": "default"
       }
@@ -47,6 +51,12 @@
         "title": "New DBML schema",
         "extension": ".dbml",
         "template": "templates/schema.dbml"
+      },
+      {
+        "id": "class-diagram",
+        "title": "New Mermaid class diagram",
+        "extension": ".mmd",
+        "template": "templates/class-diagram.mmd"
       }
     ]
   },

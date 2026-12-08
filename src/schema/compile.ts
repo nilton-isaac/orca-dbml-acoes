@@ -5,12 +5,22 @@ import {
   type CompileError,
   type CompileWarning
 } from '@dbml/parse'
+import { detectFormat } from './format'
 import { buildSchema } from './mapping'
+import { compileMermaidClass, unsupportedMermaid } from './mermaid-class'
 import type { CompileResult, Diagnostic, DiagnosticSeverity } from './model'
 import { diagnosticLocation } from './source'
 
 const BYTE_ORDER_MARK = '\uFEFF'
 const START_OF_FILE = { line: 1, column: 1 }
+
+/** Compiles a DBML schema or a Mermaid class diagram, chosen by what the text starts with. */
+export function compileSource(source: string): CompileResult {
+  const format = detectFormat(source)
+  if (format === 'mermaid-class') return compileMermaidClass(source)
+  if (format === 'mermaid-other') return unsupportedMermaid(source)
+  return compileDbml(source)
+}
 
 /** Compiles DBML text into a schema and its diagnostics. Never throws: a crash is a diagnostic. */
 export function compileDbml(source: string): CompileResult {

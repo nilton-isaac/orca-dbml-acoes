@@ -2,8 +2,9 @@ import { HighlightStyle, StreamLanguage, syntaxHighlighting } from '@codemirror/
 import type { Extension } from '@codemirror/state'
 import { tags, type Tag } from '@lezer/highlight'
 import { dbmlTokenizer, type DbmlToken } from './dbml-tokenizer'
+import { mermaidClassLanguage } from './mermaid-class-language'
 
-const TOKEN_TAGS: Record<DbmlToken, Tag> = {
+export const TOKEN_TAGS: Record<DbmlToken, Tag> = {
   keyword: tags.keyword,
   definition: tags.definition(tags.typeName),
   property: tags.propertyName,
@@ -38,4 +39,10 @@ export const dbmlHighlightStyle = HighlightStyle.define([
 
 export function dbmlSyntax(): Extension {
   return [dbmlLanguage, syntaxHighlighting(dbmlHighlightStyle)]
+}
+
+const mermaidLanguage = mermaidClassLanguage(TOKEN_TAGS)
+
+export function mermaidClassSyntax(): Extension {
+  return [mermaidLanguage, syntaxHighlighting(dbmlHighlightStyle)]
 }

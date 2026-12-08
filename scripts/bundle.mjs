@@ -38,7 +38,7 @@ export async function bundlePage(entry, { minify }) {
     entryPoints: [entry],
     jsx: 'automatic',
     jsxImportSource: 'preact',
-    loader: { '.dbml': 'text' },
+    loader: { '.dbml': 'text', '.mmd': 'text' },
     define: { COMPILE_WORKER_SOURCE: JSON.stringify(worker.script) },
     minify,
     outdir: 'out'

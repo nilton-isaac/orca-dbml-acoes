@@ -8,6 +8,7 @@ import { browserStore } from '../host/browser-store'
 import type { DocumentSession, EditorHost, SaveRequest } from '../host/editor-host'
 import { BUNDLED_WORKER_SOURCE } from '../schema/bundled-worker'
 import { createSchemaCompiler } from '../schema/compiler'
+import classSample from '../../templates/class-diagram.mmd'
 import sample from '../../templates/schema.dbml'
 
 /**
@@ -15,7 +16,7 @@ import sample from '../../templates/schema.dbml'
  * It is built only by `pnpm preview` and never ships in the plugin. URL options:
  *   theme=dark                    the dark theme
  *   view=diagram                  start in the diagram-only layout
- *   sample=errors|crlf|large      a broken schema, CRLF line endings, or 120 tables
+ *   sample=errors|crlf|large|class  a broken schema, CRLF endings, 120 tables, or a class diagram
  *   outside=1                     an outside write (as an agent would make) after one second
  */
 const OUTSIDE_WRITE_DELAY_MS = 1000
@@ -55,6 +56,7 @@ function previewSession(initial: string): DocumentSession & { replace(text: stri
 }
 
 function sampleText(kind: string | null): string {
+  if (kind === 'class') return classSample
   if (kind === 'errors') return `${sample}\nTable broken {\n  id int [pk\n}\n`
   if (kind === 'crlf') return sample.replace(/\n/g, '\r\n')
   if (kind === 'large') return largeSample()

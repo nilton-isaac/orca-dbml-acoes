@@ -17,6 +17,8 @@ export type Column = {
   readonly note: string | null
   /** The allowed values when the column's type is an enum of this schema. */
   readonly enumValues: readonly string[] | null
+  /** True for a method of a class diagram, drawn in the actions section. */
+  readonly action?: boolean
 }
 
 export type Table = {
@@ -35,7 +37,13 @@ export type RelationEnd = {
   readonly columns: readonly string[]
   readonly many: boolean
   readonly optional: boolean
+  /** A UML end decoration; when set, it replaces the crow's foot marker. */
+  readonly head?: UmlHead
+  /** A multiplicity written beside the end, such as `1` or `0..*`. */
+  readonly label?: string | null
 }
+
+export type UmlHead = 'none' | 'triangle' | 'arrow' | 'diamond' | 'diamond-filled' | 'lollipop'
 
 export type RelationKind = 'many-to-one' | 'one-to-one' | 'many-to-many'
 
@@ -53,6 +61,8 @@ export type Relation = {
   readonly color: string | null
   readonly onDelete: string | null
   readonly onUpdate: string | null
+  /** Set for class diagram relations: the UML kind, such as `herança`, and whether it is dashed. */
+  readonly uml?: { readonly kind: string; readonly dashed: boolean }
 }
 
 export type EnumValue = {
@@ -83,7 +93,7 @@ export type StickyNote = {
 }
 
 export type Schema = {
-  /** The name from the DBML `Project` block, if the file has one. */
+  /** The name from the DBML `Project` block or the Mermaid front matter title. */
   readonly projectName: string | null
   readonly tables: readonly Table[]
   readonly relations: readonly Relation[]

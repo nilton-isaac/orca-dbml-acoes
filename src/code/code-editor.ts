@@ -35,7 +35,8 @@ import { minimalChange } from '../text/diff'
 import { detectLineSeparator, type TextLocation } from '../text/location'
 import { dbmlCompletion } from './completion'
 import './code.css'
-import { dbmlSyntax } from './dbml-language'
+import { dbmlSyntax, mermaidClassSyntax } from './dbml-language'
+import { detectFormat } from '../schema/format'
 
 export type CodeEditorOptions = {
   readonly parent: HTMLElement
@@ -55,6 +56,7 @@ export type CodeEditor = {
 
 const outsideWrite = Annotation.define<boolean>()
 const lineBreaks = new Compartment()
+const language = new Compartment()
 
 /** The class code.css styles the editor by. */
 export const EDITOR_CLASS = 'dbml-code'
@@ -87,17 +89,54 @@ export function createCodeEditor(options: CodeEditorOptions): CodeEditor {
   }
 }
 
-function editorExtensions({ schema, onChange }: CodeEditorOptions): Extension {
+function editorExtensions({ text, schema, onChange }: CodeEditorOptions): Extension {
+  const completeDbml = dbmlCompletion(schema)
   return [
     baseEditing(),
-    autocompletion({ override: [dbmlCompletion(schema)] }),
+    autocompletion({
+      override: [(context) => (isMermaid(context.state.doc) ? null : completeDbml(context))]
+    }),
     lintGutter(),
-    dbmlSyntax(),
+    language.of(syntaxFor(isMermaidText(text))),
+    followLanguage(),
     EditorView.editorAttributes.of({ class: EDITOR_CLASS }),
     selectionTheme,
     editorKeymap(),
     reportPersonEdits(onChange)
   ]
+}
+
+// Only the first lines decide the format, so a long file is never read in full on every keystroke.
+const FORMAT_PROBE_LINES = 40
+
+function isMermaid(doc: Text): boolean {
+  const last = Math.min(doc.lines, FORMAT_PROBE_LINES)
+  return isMermaidText(doc.sliceString(0, doc.line(last).to))
+}
+
+function isMermaidText(text: string): boolean {
+  return detectFormat(text) !== 'dbml'
+}
+
+function syntaxFor(mermaid: boolean): Extension {
+  return mermaid ? mermaidClassSyntax() : dbmlSyntax()
+}
+
+const mermaidMode = new WeakMap<EditorView, boolean>()
+
+/** Switches the highlighter when the text turns from DBML into Mermaid or back. */
+function followLanguage(): Extension {
+  return EditorView.updateListener.of((update) => {
+    if (!update.docChanged) return
+    const mermaid = isMermaid(update.state.doc)
+    const before = mermaidMode.get(update.view) ?? isMermaid(update.startState.doc)
+    mermaidMode.set(update.view, mermaid)
+    if (mermaid !== before) {
+      queueMicrotask(() =>
+        update.view.dispatch({ effects: language.reconfigure(syntaxFor(mermaid)) })
+      )
+    }
+  })
 }
 
 function baseEditing(): Extension {
@@ -175,7 +214,13 @@ function toLint(doc: Text, diagnostics: readonly Diagnostic[]): LintDiagnostic[]
   return diagnostics.map((diagnostic) => {
     const from = positionOf(doc, diagnostic.range.start)
     const to = Math.min(Math.max(positionOf(doc, diagnostic.range.end), from + 1), doc.length)
-    return { from, to, severity: diagnostic.severity, message: diagnostic.message, source: 'DBML' }
+    return {
+      from,
+      to,
+      severity: diagnostic.severity,
+      message: diagnostic.message,
+      source: 'Diagrama'
+    }
   })
 }
 

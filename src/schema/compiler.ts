@@ -1,4 +1,4 @@
-import { compileDbml } from './compile'
+import { compileSource } from './compile'
 import type { CompileResult } from './model'
 
 export type CompileRequest = { readonly id: number; readonly text: string }
@@ -22,7 +22,7 @@ export function createSchemaCompiler(workerSource: string): SchemaCompiler {
 
 function inThreadCompiler(): SchemaCompiler {
   return {
-    compile: async (text) => compileDbml(text)
+    compile: async (text) => compileSource(text)
   }
 }
 
@@ -51,7 +51,7 @@ class WorkerCompiler implements SchemaCompiler {
   }
 
   compile(text: string): Promise<CompileResult | null> {
-    if (this.failed) return Promise.resolve(compileDbml(text))
+    if (this.failed) return Promise.resolve(compileSource(text))
     return new Promise((resolve) => {
       this.waiting?.resolve(null)
       this.waiting = { text, resolve }
@@ -86,6 +86,6 @@ class WorkerCompiler implements SchemaCompiler {
     const unfinished = [this.running, this.waiting]
     this.running = null
     this.waiting = null
-    unfinished.forEach((job) => job?.resolve(compileDbml(job.text)))
+    unfinished.forEach((job) => job?.resolve(compileSource(job.text)))
   }
 }

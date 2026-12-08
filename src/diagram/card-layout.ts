@@ -63,6 +63,7 @@ export function visibleColumns(table: Table, visibility: ColumnVisibility): read
 }
 
 export function isAction(column: Column): boolean {
+  if (column.action !== undefined) return column.action
   return column.type.toLowerCase() === 'acao' && column.name.startsWith('acao_')
 }
 

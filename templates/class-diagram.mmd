@@ -1,0 +1,49 @@
+---
+title: Loja online
+---
+classDiagram
+  direction LR
+
+  class Cliente {
+    +UUID id
+    +String email
+    +criarPedido(itens) Pedido
+  }
+
+  class Pedido {
+    +UUID id
+    +StatusPedido status
+    +Decimal total
+    +pagar(metodo) bool
+    +cancelar()
+  }
+
+  class ItemPedido {
+    +int quantidade
+    +Decimal precoUnitario
+  }
+
+  class Produto {
+    +String nome
+    +Decimal preco
+  }
+
+  class StatusPedido {
+    <<enumeration>>
+    PENDENTE
+    PAGO
+    ENVIADO
+  }
+
+  class Pagavel {
+    <<interface>>
+    +pagar(metodo) bool
+  }
+
+  Cliente "1" --> "*" Pedido : faz
+  Pedido "1" *-- "1..*" ItemPedido : contém
+  ItemPedido "*" --> "1" Produto
+  Pagavel <|.. Pedido
+  Pedido ..> StatusPedido
+
+  note for Pedido "O total é a soma dos itens"
